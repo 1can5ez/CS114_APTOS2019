@@ -1,0 +1,39 @@
+# Python environment and notebook state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local data and training artifacts
+artifacts/
+data/
+datasets/
+train_images/
+val_images/
+test_images/
+train.csv
+train_1.csv
+valid.csv
+test.csv
+sample_submission.csv
+*.zip
+*.7z
+*.tar
+*.gz
+*.pt
+*.pth
+*.ckpt
+
+# Local configuration and credentials
+config.local.json
+.env
+.env.*
+kaggle.json
+access_token
+*.pem
+
+# Editor and operating system files
+.vscode/settings.json
+.DS_Store
+Thumbs.db
