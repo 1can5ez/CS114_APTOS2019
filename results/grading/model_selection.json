@@ -1,0 +1,8 @@
+{
+  "selected_model": "softmax",
+  "selected_on": "validation",
+  "validation_qwk": {
+    "softmax": 0.8398076727900132,
+    "ordinal": 0.8196905500690408
+  }
+}
