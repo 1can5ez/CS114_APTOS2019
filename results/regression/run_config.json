@@ -1,0 +1,61 @@
+{
+  "run_name": "efficientnet_b2_regression_seed42_20261206_151355_850882",
+  "architecture": "efficientnet_b2",
+  "task": "severity_regression",
+  "pretrained": true,
+  "pretrained_weights": "IMAGENET1K_V1",
+  "seed": 42,
+  "image_size": 288,
+  "batch_size": 8,
+  "accumulation_steps": 2,
+  "effective_batch_size": 16,
+  "amp": true,
+  "max_epochs": 30,
+  "warmup_epochs": 2,
+  "patience": 6,
+  "loss": "mse",
+  "weighting": "sqrt_inverse_class_frequency_per_image",
+  "class_weights": [
+    0.69283526794916,
+    1.5302688148130923,
+    0.9316028402461499,
+    2.1169725197360902,
+    1.7137899114447603
+  ],
+  "backbone_lr": 0.0001,
+  "head_lr": 0.0003,
+  "warmup_head_lr": 0.001,
+  "weight_decay": 0.0001,
+  "freeze_bn_stats": true,
+  "cutpoints": [
+    0.5,
+    1.5,
+    2.5,
+    3.5
+  ],
+  "max_train_minutes": 60,
+  "checkpoint_selection": "validation accuracy; ties macro-F1, QWK; fixed cutpoints",
+  "threshold_selection": "5-fold grouped out-of-fold validation; no test tuning",
+  "split_manifest_sha256": "3d42706916423519a0298725fbefea5f8548d4bc9d7ad8276df772eab2a7a2a1",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "Pillow": "13.0.0"
+  },
+  "device": "cuda:0",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "cuda": "13.0",
+  "n_train": 2197,
+  "n_val": 732,
+  "n_test": 733,
+  "preprocessing": "crop_dark_border_7; square_pad; bilinear_resize; ImageNet_normalization",
+  "augmentation": [
+    "horizontal_flip",
+    "vertical_flip",
+    "bilinear_rotation_15",
+    "brightness_contrast_0.1"
+  ]
+}

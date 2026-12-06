@@ -1,0 +1,2 @@
+architecture,task,score_mse,score_rmse,score_mae,accuracy,balanced_accuracy,macro_f1,qwk,mean_absolute_grade_error,within_one_grade
+efficientnet_b2,severity_regression,0.2677710892530705,0.517466027148711,0.28007441073259665,0.7980900409276944,0.6502892249893988,0.6411667545389566,0.9109198439691217,0.2305593451568895,0.9740791268758526

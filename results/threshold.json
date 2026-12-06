@@ -1,7 +1,0 @@
-{
-  "threshold": 0.12279295921325684,
-  "rule": "f1",
-  "target_recall": null,
-  "selected_on": "validation",
-  "best_epoch": 2
-}
