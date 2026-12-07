@@ -9,9 +9,9 @@
 <h2 align="center">DỰ ĐOÁN MỨC ĐỘ BỆNH VÕNG MẠC DO ĐÁI THÁO ĐƯỜNG<br>TRÊN BỘ DỮ LIỆU APTOS 2019</h2>
 
 - Môn học: Máy học — CS114.
-- Lớp: [Điền mã lớp].
-- Giảng viên hướng dẫn: [Điền họ và tên giảng viên].
-- Nhóm: [Điền tên hoặc số nhóm].
+- Lớp: CS114.R11.
+- Giảng viên hướng dẫn: Huỳnh Tân Bối.
+- Nhóm: 41.
 
 ### Thành viên thực hiện
 
