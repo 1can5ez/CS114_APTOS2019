@@ -2,8 +2,6 @@
   <img src="assets/uit-logo.png" alt="Đại học Quốc gia Thành phố Hồ Chí Minh — Trường Đại học Công nghệ Thông tin" width="720">
 </p>
 
-<p align="center">ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH<br>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN</p>
-
 <h1 align="center">BÁO CÁO ĐỒ ÁN CUỐI KỲ<br>MÔN MÁY HỌC — CS114</h1>
 
 <h2 align="center">DỰ ĐOÁN MỨC ĐỘ BỆNH VÕNG MẠC DO ĐÁI THÁO ĐƯỜNG<br>TRÊN BỘ DỮ LIỆU APTOS 2019</h2>
