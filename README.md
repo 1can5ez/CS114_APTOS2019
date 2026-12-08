@@ -271,6 +271,8 @@ Các chỉ số dưới đây lấy từ lần chạy đã lưu, đánh giá tr�
 | RMSE điểm liên tục | 0,5175 |
 | MAE điểm liên tục | 0,2801 |
 | Tỷ lệ lệch tối đa một mức | 97,41% |
+| Kaggle private QWK | 0.8913 |
+| Kaggle public QWK | 0.7529 |
 
 QWK 0,9109 cho thấy kết quả có mức đồng thuận cao khi xét thứ tự các nhãn.
 Tuy nhiên, giá trị này không có nghĩa là mô hình đạt accuracy 91,09%.
