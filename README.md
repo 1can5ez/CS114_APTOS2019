@@ -20,40 +20,36 @@
 
 ## Mục lục
 
-1. [Tổng quan về đồ án](#tong-quan)
-2. [Xây dựng bộ dữ liệu thực nghiệm](#du-lieu)
-3. [Huấn luyện và đánh giá mô hình](#huan-luyen-danh-gia)
-4. [Ứng dụng và hướng phát triển](#ung-dung)
-5. [Kết luận](#ket-luan)
-6. [Hướng dẫn sử dụng](#huong-dan)
+1. [Mở đầu](#mo-dau)
+2. [Chương 1. Cơ sở lý thuyết](#co-so-ly-thuyet)
+3. [Chương 2. Dữ liệu và phương pháp](#du-lieu)
+4. [Chương 3. Kết quả thực nghiệm](#huan-luyen-danh-gia)
+5. [Chương 4. Minh họa dự đoán](#ung-dung)
+6. [Kết luận và hướng phát triển](#ket-luan)
 7. [Tài liệu tham khảo](#tai-lieu-tham-khao)
+8. [Phụ lục A. Hướng dẫn cài đặt và sử dụng](#huong-dan)
 
-<a id="chuong-1"></a>
 <a id="tong-quan"></a>
+<a id="mo-dau"></a>
 
-## 1. Tổng quan về đồ án
+## Mở đầu
 
-### 1.1. Giới thiệu bài toán
+### 1. Lý do chọn đề tài
 
 APTOS 2019 đặt ra bài toán dự đoán mức độ bệnh võng mạc do đái tháo đường từ ảnh đáy mắt.
 Mỗi ảnh được gán một trong năm nhãn, từ mức 0 đến mức 4. Các nhãn có thứ tự về mức độ bệnh,
-do đó việc dự đoán sai một mức và sai nhiều mức cần được xem xét khác nhau khi đánh giá.
+do đó dự đoán sai một mức và sai nhiều mức cần được xem xét khác nhau khi đánh giá.
 [Mô tả cuộc thi](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview)
 là cơ sở xác định đầu vào, đầu ra và phạm vi của đồ án.
-
-Trong đồ án này, nhóm xây dựng mô hình dự đoán trực tiếp mức độ bệnh từ một ảnh đầu vào.
-Nhóm sử dụng EfficientNet-B2 đã được huấn luyện trước trên ImageNet để học đặc trưng ảnh,
-sau đó thay lớp đầu ra bằng một giá trị liên tục. Giá trị này được chuyển thành nhãn 0–4
-thông qua bốn ngưỡng, tương ứng với năm mức bệnh của bộ dữ liệu.
-
-### 1.2. Lý do lựa chọn đề tài
 
 Đề tài cho phép nhóm vận dụng kiến thức về mạng nơ-ron tích chập, học chuyển giao và hồi quy
 vào một bài toán có dữ liệu ảnh thực tế. Ngoài việc huấn luyện mô hình, nhóm cần xử lý sự
 chênh lệch số lượng giữa các lớp, chất lượng ảnh không đồng đều và những ảnh trùng có nhãn khác nhau.
-Đây cũng là cơ sở để phân tích vì sao một chỉ số tổng hợp chưa thể phản ánh đầy đủ kết quả dự đoán.
+Đây cũng là cơ sở để phân tích vì sao một chỉ số tổng hợp chưa phản ánh đầy đủ khả năng dự đoán.
 
-### 1.3. Đầu vào, đầu ra và mục tiêu
+### 2. Mục tiêu
+
+Nhóm xây dựng mô hình dự đoán trực tiếp mức bệnh từ một ảnh đáy mắt, với đầu vào và đầu ra như sau.
 
 | Thành phần | Mô tả |
 |---|---|
@@ -61,20 +57,102 @@ chênh lệch số lượng giữa các lớp, chất lượng ảnh không đ�
 | Đầu ra của mạng | Điểm mức độ liên tục, được ký hiệu là severity_score |
 | Kết quả cuối cùng | Nhãn pred_grade từ 0 đến 4 và tên mức bệnh grade_name |
 
-Nhóm hướng đến ba mục tiêu: chuẩn bị bộ dữ liệu và cách chia tập nhất quán; xây dựng mô hình
-hồi quy mức độ bệnh bằng học chuyển giao; đánh giá kết quả tổng thể và theo từng mức bệnh.
-Sản phẩm hiện tại gồm notebook huấn luyện, các báo cáo thực nghiệm và hàm dự đoán cho một ảnh.
+Các mục tiêu cụ thể gồm:
 
-### 1.4. Phạm vi thực hiện
+1. Khảo sát phân bố nhãn, ảnh trùng và nhãn mâu thuẫn; chuẩn bị cách chia dữ liệu thống nhất.
+2. Xây dựng mô hình EfficientNet-B2 hồi quy để khai thác thứ tự giữa năm mức bệnh.
+3. Đánh giá kết quả tổng thể, phân tích sai sót theo lớp và thử nghiệm cách chuyển điểm thành nhãn.
+4. Minh họa dự đoán ảnh đơn và nộp kết quả lên Kaggle để có thêm đánh giá trên dữ liệu ẩn nhãn.
 
-Đồ án sử dụng nhãn có sẵn của APTOS 2019 và đánh giá trên tập test nội bộ được tách từ phần
-dữ liệu có nhãn. Nhóm chưa đánh giá trên dữ liệu bên ngoài và chưa xây dựng hệ thống phục vụ
-chẩn đoán lâm sàng. No DR được hiểu là nhãn mức 0 của bộ dữ liệu.
+### 3. Đối tượng và phạm vi thực hiện
+
+Đối tượng của đồ án là ảnh đáy mắt có nhãn mức độ bệnh trong APTOS 2019. Nhóm sử dụng
+3.662 ảnh có nhãn để chia train, validation và test nội bộ, đồng thời nộp dự đoán theo cơ chế
+đánh giá của cuộc thi Kaggle. No DR được hiểu là nhãn mức 0 của bộ dữ liệu.
+
+Thực nghiệm tập trung vào một kiến trúc EfficientNet-B2, một cách chia tập và seed 42.
+Nhóm chưa kiểm chứng trên bộ dữ liệu từ nguồn khác và chưa xây dựng hệ thống chẩn đoán lâm sàng.
+
+### 4. Phương pháp thực hiện
+
+Nhóm tìm hiểu kiến trúc EfficientNet và học chuyển giao, khảo sát dữ liệu rồi xây dựng quy trình
+tiền xử lý, huấn luyện và dự đoán. Trong thực nghiệm, checkpoint và ngưỡng được lựa chọn bằng
+validation; test nội bộ dùng để đánh giá sau khi đã chốt hai thành phần này. Bên cạnh các chỉ số
+tổng hợp, nhóm sử dụng ma trận nhầm lẫn và kết quả từng lớp để nhận xét khả năng của mô hình.
+
+<a id="chuong-1"></a>
+<a id="co-so-ly-thuyet"></a>
+
+## Chương 1. Cơ sở lý thuyết
+
+### 1.1. Mạng nơ-ron tích chập và học chuyển giao
+
+Mạng nơ-ron tích chập (CNN) học các bộ lọc để trích xuất đặc trưng từ ảnh. Các lớp đầu thường
+biểu diễn những đặc điểm cục bộ; các lớp sau kết hợp chúng thành biểu diễn phục vụ dự đoán.
+Trong đồ án, phần trích xuất đặc trưng được gọi là backbone, còn lớp đưa ra điểm mức độ là lớp đầu ra.
+
+Học chuyển giao sử dụng trọng số từ một nhiệm vụ đã được huấn luyện trước để khởi tạo mô hình
+cho nhiệm vụ mới. Nhóm dùng trọng số ImageNet, huấn luyện lớp đầu ra trước rồi fine-tune backbone
+trên ảnh APTOS. Cách tiếp cận này được triển khai theo nguyên tắc trong
+[hướng dẫn học chuyển giao của PyTorch](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html).
+
+### 1.2. Kiến trúc EfficientNet-B2
+
+[EfficientNet](https://proceedings.mlr.press/v97/tan19a.html) cân bằng việc mở rộng độ sâu,
+độ rộng và độ phân giải đầu vào của mạng. Nhóm chọn phiên bản B2 để thực hiện học chuyển giao
+trong điều kiện tài nguyên GPU hiện có.
+
+Mô hình sử dụng EfficientNet-B2 của torchvision với trọng số IMAGENET1K_V1. Sau phần trích xuất
+và gộp đặc trưng, mỗi ảnh được biểu diễn bằng vector 1.408 chiều. Nhóm thay lớp cuối bằng
+Linear(1408, 1), giữ phần dropout của kiến trúc để đầu ra là một điểm liên tục.
+Thông tin về mô hình gốc và trọng số được trình bày trong
+[tài liệu EfficientNet-B2](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b2.html).
+
+### 1.3. Biểu diễn mức bệnh bằng hồi quy
+
+Các nhãn 0, 1, 2, 3, 4 có thứ tự, vì vậy nhóm biểu diễn nhãn bằng một giá trị số và huấn luyện
+mạng dự đoán điểm mức độ. Hàm mất mát MSE tính bình phương chênh lệch giữa điểm dự đoán và nhãn.
+Theo biểu diễn này, dự đoán lệch nhiều mức chịu mức phạt lớn hơn dự đoán lệch một mức.
+Đây là giả định mô hình hóa trên nhãn của bộ dữ liệu; khoảng cách số học giữa các nhãn không
+được xem là thước đo lâm sàng của mức độ tổn thương.
+
+Với nhãn thật y, điểm dự đoán s và trọng số ảnh w, loss của một nhóm tích lũy gradient là
+L = Σ w × (s − y)² / Σ w. Trọng số tỷ lệ nghịch với căn bậc hai tần suất nhãn trong train.
+Mục đích là tăng đóng góp của các lớp ít mẫu mà không để trọng số chênh lệch quá lớn.
+
+Điểm đầu ra không phải xác suất và có thể nằm ngoài khoảng 0–4. Điểm này chỉ được chuyển
+thành nhãn 0–4 khi tính chỉ số phân loại hoặc trả kết quả dự đoán. Bốn ngưỡng được sử dụng
+trong thực nghiệm là [0.5, 1.5, 2.5, 3.5]; cách lựa chọn được trình bày ở mục 3.3.
+
+### 1.4. Các độ đo đánh giá
+
+Nhóm đánh giá cả điểm hồi quy và nhãn sau khi chuyển đổi theo ngưỡng.
+
+| Độ đo | Ý nghĩa trong đồ án |
+|---|---|
+| Quadratic Weighted Kappa (QWK) | Mức đồng thuận giữa nhãn thật và nhãn dự đoán, có điều chỉnh đồng thuận ngẫu nhiên và trọng số bình phương theo khoảng cách giữa các nhãn |
+| Accuracy | Tỷ lệ ảnh được dự đoán đúng hoàn toàn mức bệnh |
+| Precision từng lớp | Trong các ảnh được dự đoán thuộc một mức, tỷ lệ ảnh thực sự thuộc mức đó |
+| Recall từng lớp | Trong các ảnh thực sự thuộc một mức, tỷ lệ ảnh được dự đoán đúng |
+| Macro-F1 | Trung bình F1 của năm lớp, mỗi lớp đóng góp như nhau |
+| Balanced accuracy | Trung bình recall của năm lớp |
+| RMSE và MAE | Sai số giữa điểm hồi quy liên tục và nhãn gốc |
+| Tỷ lệ lệch tối đa một mức | Tỷ lệ ảnh có nhãn dự đoán cách nhãn thật không quá một mức |
+
+Với từng lớp, precision = TP / (TP + FP), recall = TP / (TP + FN) và
+F1 = 2 × precision × recall / (precision + recall). TP là số ảnh của lớp được dự đoán đúng;
+FP là số ảnh lớp khác bị dự đoán vào lớp đó; FN là số ảnh của lớp bị dự đoán sang lớp khác.
+
+QWK là độ đo của [cuộc thi APTOS 2019](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview/evaluation).
+Theo định nghĩa trong [tài liệu Cohen's kappa của scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html),
+QWK bằng 1 khi hai tập nhãn trùng hoàn toàn, bằng 0 khi mức đồng thuận tương đương kỳ vọng
+ngẫu nhiên theo phân bố nhãn, và có thể âm. QWK không phải accuracy và không được diễn giải
+thành tỷ lệ phần trăm ảnh đúng. Ma trận nhầm lẫn được dùng để xem cụ thể các mức bệnh bị nhầm lẫn.
 
 <a id="chuong-2"></a>
 <a id="du-lieu"></a>
 
-## 2. Xây dựng bộ dữ liệu thực nghiệm
+## Chương 2. Dữ liệu và phương pháp
 
 ### 2.1. Nguồn dữ liệu
 
@@ -83,14 +161,16 @@ Repository hiện sử dụng dữ liệu gốc từ cuộc thi
 Phần dữ liệu có nhãn gồm 3.662 ảnh trong thư mục train_images và tệp train.csv với hai cột
 id_code, diagnosis. Mỗi id_code tương ứng với một ảnh PNG; diagnosis là nhãn mức độ bệnh.
 
-Cuộc thi còn cung cấp 1.928 ảnh test không có nhãn công khai. Vì vậy, nhóm tách train,
-validation và test nội bộ từ 3.662 ảnh có nhãn để tính các độ đo. Các kết quả trong báo cáo
-là kết quả test nội bộ, không phải điểm trên bảng xếp hạng Kaggle.
+Cuộc thi còn cung cấp 1.928 ảnh test công khai không kèm nhãn thật. Nhóm tách train,
+validation và test nội bộ từ 3.662 ảnh có nhãn để tính các độ đo và phân tích lỗi.
+Điểm Kaggle được báo cáo riêng ở mục 3.6, tránh nhầm với kết quả trên 733 ảnh test nội bộ.
 
 Lần chạy đã lưu kết quả sử dụng bản phân phối lại của MariaHerreroT. Khi chuyển sang bản gốc,
 nhóm đã đối chiếu toàn bộ 3.662 ảnh: ID, nhãn và pixel RGB đều khớp với dữ liệu của lần chạy đó.
 
 ### 2.2. Phân bố nhãn và đặc điểm dữ liệu
+
+Bảng 2.1. Phân bố năm mức bệnh trong phần dữ liệu có nhãn.
 
 | Nhãn | Tên mức bệnh | Số ảnh |
 |---:|---|---:|
@@ -125,6 +205,8 @@ Nhóm sử dụng StratifiedGroupKFold với seed 42, phân tầng theo năm nh�
 Lần chia đầu lấy một trong năm fold làm test; phần còn lại tiếp tục được chia thành bốn fold
 để lấy validation. Kết quả là cách chia xấp xỉ 60% train, 20% validation và 20% test.
 
+Bảng 2.2. Số lượng ảnh theo nhãn trong từng tập thực nghiệm.
+
 | Tập | Mức 0 | Mức 1 | Mức 2 | Mức 3 | Mức 4 | Tổng |
 |---|---:|---:|---:|---:|---:|---:|
 | Train | 1.083 | 222 | 599 | 116 | 177 | 2.197 |
@@ -149,39 +231,27 @@ thay đổi nhẹ độ sáng, độ tương phản. Validation, test và dự �
 tiền xử lý nhưng không áp dụng các biến đổi ngẫu nhiên. Ảnh train và validation sau bước
 xử lý cố định được lưu đệm để giảm thời gian đọc, xử lý ở các epoch sau.
 
+### 2.6. Quy trình xây dựng mô hình
+
+Quy trình dự đoán gồm: ảnh đáy mắt → cắt viền tối và đệm vuông → đổi kích thước và chuẩn hóa
+→ EfficientNet-B2 → điểm hồi quy → chuyển đổi theo ngưỡng → mức bệnh 0–4.
+
+Trong huấn luyện, nhóm tính trọng số lớp chỉ từ train và cập nhật tham số bằng MSE có trọng số.
+Validation được sử dụng để theo dõi mô hình, chọn checkpoint và đánh giá các phương án ngưỡng.
+Sau khi khóa lựa chọn, nhóm đánh giá trên test nội bộ và lưu dự đoán của từng ảnh để phân tích.
+
 <a id="chuong-3"></a>
 <a id="huan-luyen-danh-gia"></a>
 
-## 3. Huấn luyện và đánh giá mô hình
+## Chương 3. Kết quả thực nghiệm
 
-### 3.1. Hướng tiếp cận và lựa chọn mô hình
+### 3.1. Môi trường và thiết lập thực nghiệm
 
-Quy trình dự đoán của nhóm gồm: ảnh đáy mắt → tiền xử lý → EfficientNet-B2 → điểm mức độ
-liên tục → chuyển đổi theo ngưỡng → nhãn mức bệnh 0–4.
+Nhóm thực hiện thí nghiệm bằng Python, PyTorch và torchvision trên GPU NVIDIA GeForce
+RTX 3050 Laptop 4 GB. Thư viện pandas và NumPy được dùng để xử lý bảng dữ liệu;
+scikit-learn và Matplotlib được dùng để tính độ đo và trực quan hóa kết quả.
 
-[EfficientNet](https://proceedings.mlr.press/v97/tan19a.html) là họ mạng tích chập được xây dựng
-theo hướng cân bằng độ sâu, độ rộng và độ phân giải đầu vào. Nhóm chọn phiên bản B2 kết hợp
-học chuyển giao để tận dụng đặc trưng đã học từ ImageNet, đồng thời phù hợp với tài nguyên GPU hiện có.
-
-Mô hình sử dụng EfficientNet-B2 của torchvision với trọng số IMAGENET1K_V1. Phần trích xuất
-đặc trưng tạo vector 1.408 chiều; lớp cuối được thay bằng Linear(1408, 1) để dự đoán một điểm liên tục.
-Thông tin về kiến trúc và trọng số có trong
-[tài liệu EfficientNet-B2](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b2.html).
-
-### 3.2. Biểu diễn bài toán bằng hồi quy
-
-Các nhãn 0, 1, 2, 3, 4 có thứ tự, vì vậy nhóm dùng hồi quy để học trực tiếp một điểm mức độ.
-Hàm mất mát MSE tính bình phương khoảng cách giữa điểm dự đoán và nhãn thật. Theo cách biểu diễn
-này, sai số cách nhiều mức bị phạt lớn hơn sai số cách một mức.
-
-Để giảm ảnh hưởng của mất cân bằng lớp, mỗi ảnh train được gán trọng số tỷ lệ nghịch với
-căn bậc hai tần suất của lớp đó. Loss của mỗi nhóm tích lũy gradient được chuẩn hóa bằng tổng
-trọng số ảnh trong nhóm. Validation và test dùng sai số không trọng số để phản ánh phân bố dữ liệu đánh giá.
-
-Điểm đầu ra không phải xác suất và có thể nằm ngoài khoảng 0–4. Nhóm không làm tròn điểm
-trước khi tính loss. Nhãn rời rạc chỉ được tạo ở bước tính các chỉ số phân loại và khi trả kết quả dự đoán.
-
-### 3.3. Thiết lập huấn luyện
+Bảng 3.1. Thiết lập của lần huấn luyện được báo cáo.
 
 | Thiết lập | Giá trị |
 |---|---|
@@ -205,17 +275,26 @@ Trong hai epoch đầu, nhóm cố định backbone để lớp đầu ra thích
 Sau đó, nhóm mở backbone và fine-tune với learning rate thấp hơn lớp đầu ra.
 Tích lũy gradient và mixed precision giúp thực hiện quá trình này trong giới hạn bộ nhớ GPU.
 
-Checkpoint được chọn theo accuracy trên validation với ngưỡng cố định; nếu bằng nhau thì
-xét macro-F1, sau đó đến QWK. Lần chạy đã lưu kết thúc sau 20 epoch và chọn checkpoint ở epoch 14.
 Thiết lập cùng phiên bản thư viện được lưu trong [run_config.json](results/regression/run_config.json).
 
+### 3.2. Diễn biến huấn luyện và lựa chọn checkpoint
+
+Checkpoint được chọn theo accuracy trên validation với ngưỡng cố định; nếu bằng nhau thì
+xét macro-F1, sau đó đến QWK. Lần chạy đã lưu kết thúc sau 20 epoch và chọn checkpoint ở epoch 14.
+
 ![Diễn biến huấn luyện EfficientNet-B2](results/regression/training_curves.png)
+
+Hình 3.1. Loss trong huấn luyện và các chỉ số validation qua 20 epoch.
 
 Lịch sử chi tiết nằm trong [history.csv](results/regression/history.csv).
 Loss train có trọng số theo lớp, còn loss validation không có trọng số; vì vậy cần lưu ý
 sự khác nhau này khi đọc và so sánh hai đường loss.
 
-### 3.4. Chuyển điểm thành nhãn và lựa chọn ngưỡng
+Loss train tiếp tục giảm ở những epoch cuối, trong khi các chỉ số validation dao động và
+không cải thiện tương ứng. Kết quả này cho thấy giảm loss train chưa đủ để kết luận mô hình
+tổng quát hóa tốt hơn; nhóm sử dụng checkpoint đã chọn bằng validation khi đánh giá test.
+
+### 3.3. Thực nghiệm lựa chọn ngưỡng
 
 Trong huấn luyện, nhóm dùng bốn ngưỡng [0.5, 1.5, 2.5, 3.5] để chuyển điểm liên tục thành
 năm mức bệnh. Ví dụ, điểm 2,2 được gán mức 2; điểm 3,6 được gán mức 4.
@@ -225,6 +304,8 @@ Sau huấn luyện, nhóm so sánh checkpoint tốt nhất và checkpoint cuối
 hiệu chỉnh ngưỡng trên validation. Riêng bước hiệu chỉnh được đánh giá bằng năm fold có
 gom nhóm ảnh trùng, sử dụng dự đoán ngoài fold để hạn chế việc chọn ngưỡng quá khớp với validation.
 Đây là đánh giá cho bước hiệu chỉnh ngưỡng, không phải huấn luyện lại mạng trên năm fold.
+
+Bảng 3.2. Kết quả so sánh các phương án ngưỡng trên validation.
 
 | Cách đặt ngưỡng | Accuracy validation ngoài fold | Macro-F1 | QWK |
 |---|---:|---:|---:|
@@ -240,27 +321,17 @@ không giảm QWK quá 0,02 và không giảm recall mức 1 hoặc mức 4. Cá
 không thỏa mãn đồng thời những điều kiện này, nên kết quả cuối giữ ngưỡng [0.5, 1.5, 2.5, 3.5].
 Chi tiết được lưu trong [selection.json](results/regression/selection.json).
 
-### 3.5. Các độ đo đánh giá
+Các hàng trong Bảng 3.2 là những cách giải mã cùng một mô hình hồi quy. Thực nghiệm này
+chưa cho phép kết luận về ưu thế của EfficientNet-B2 so với kiến trúc hoặc hàm mất mát khác.
 
-Nhóm sử dụng nhiều độ đo để xem xét cả sai số điểm hồi quy lẫn nhãn mức bệnh sau khi chuyển đổi:
+### 3.4. Kết quả trên tập test nội bộ
 
-| Độ đo | Ý nghĩa trong đồ án |
-|---|---|
-| QWK | Đo mức độ đồng thuận có xét thứ tự nhãn và phạt nặng hơn với sai lệch xa; đây là độ đo của cuộc thi APTOS 2019 |
-| Accuracy | Tỷ lệ ảnh được dự đoán đúng hoàn toàn mức bệnh |
-| Balanced accuracy | Trung bình recall của năm lớp, giúp quan sát kết quả khi dữ liệu mất cân bằng |
-| Macro-F1 | Trung bình F1 của năm lớp với mức đóng góp như nhau |
-| Recall từng lớp | Tỷ lệ nhận diện đúng trong số ảnh thật sự thuộc mức bệnh đó |
-| RMSE và MAE điểm liên tục | Sai số giữa điểm hồi quy và nhãn gốc |
-| Tỷ lệ lệch tối đa một mức | Tỷ lệ ảnh có nhãn dự đoán cách nhãn thật không quá một mức |
-
-QWK là độ đo đánh giá của [cuộc thi APTOS 2019](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview/evaluation).
-Trong triển khai hiện tại, tiêu chí chọn checkpoint vẫn là accuracy validation như mô tả ở mục 3.3.
-Nhóm khóa checkpoint và ngưỡng bằng validation trước khi đánh giá test; test không tham gia lựa chọn hai thành phần này.
-
-### 3.6. Kết quả thực nghiệm
+Checkpoint và ngưỡng được khóa bằng validation trước khi đánh giá test. Test nội bộ không
+tham gia lựa chọn hai thành phần này.
 
 Các chỉ số dưới đây lấy từ lần chạy đã lưu, đánh giá trên 733 ảnh test nội bộ của manifest.
+
+Bảng 3.3. Kết quả tổng hợp trên tập test nội bộ.
 
 | Chỉ số | EfficientNet-B2 hồi quy |
 |---|---:|
@@ -271,12 +342,14 @@ Các chỉ số dưới đây lấy từ lần chạy đã lưu, đánh giá tr�
 | RMSE điểm liên tục | 0,5175 |
 | MAE điểm liên tục | 0,2801 |
 | Tỷ lệ lệch tối đa một mức | 97,41% |
-| Kaggle private QWK | 0.8913 |
-| Kaggle public QWK | 0.7529 |
 
 QWK 0,9109 cho thấy kết quả có mức đồng thuận cao khi xét thứ tự các nhãn.
 Tuy nhiên, giá trị này không có nghĩa là mô hình đạt accuracy 91,09%.
 Accuracy 79,81% tương ứng với 585 trong tổng số 733 ảnh được dự đoán đúng hoàn toàn.
+
+### 3.5. Kết quả từng lớp và phân tích lỗi
+
+Bảng 3.4. Kết quả phân loại theo từng mức bệnh trên test nội bộ.
 
 | Mức bệnh | Số ảnh test | Precision | Recall | F1-score |
 |---|---:|---:|---:|---:|
@@ -288,12 +361,12 @@ Accuracy 79,81% tương ứng với 585 trong tổng số 733 ảnh được d�
 
 ![Đánh giá trên tập test EfficientNet-B2](results/regression/test_evaluation.png)
 
+Hình 3.2. Ma trận nhầm lẫn và phân bố điểm hồi quy theo nhãn thật trên test nội bộ.
+
 Các bảng số liệu đầy đủ gồm [chỉ số tổng hợp](results/regression/test_regression_metrics.csv),
 [classification report](results/regression/classification_report.csv),
 [ma trận nhầm lẫn](results/regression/confusion_matrix.csv) và
 [dự đoán từng ảnh](results/regression/test_regression_predictions.csv).
-
-### 3.7. Nhận xét và phân tích lỗi
 
 Kết quả giữa các mức bệnh chưa đồng đều. Mức 0 có recall 98,89%, trong khi mức 4 chỉ đạt 42,37%.
 Sự chênh lệch này cũng thể hiện qua balanced accuracy 65,03% và macro-F1 0,6412, dù accuracy
@@ -309,32 +382,119 @@ Tuy nhiên, điều này không thay thế cho yêu cầu dự đoán đúng t�
 Mất cân bằng lớp, nhãn mâu thuẫn và thông tin ảnh bị giảm sau khi đổi kích thước là những yếu tố
 cần khảo sát thêm bằng thí nghiệm; kết quả hiện tại chưa đủ để xác định riêng ảnh hưởng của từng yếu tố.
 
+### 3.6. Kết quả nộp trên Kaggle
+
+Nhóm sử dụng mô hình và ngưỡng đã chọn để tạo dự đoán và nộp lên cuộc thi APTOS 2019.
+Submission đã được Kaggle chấm thành công sau thời hạn cuộc thi. Hai điểm sau được lấy
+từ trang kết quả submission.
+
+Bảng 3.5. Điểm QWK do Kaggle trả về.
+
+| Phần đánh giá | QWK |
+|---|---:|
+| Private Score | 0,891314 |
+| Public Score | 0,752930 |
+
+Theo [cơ chế đánh giá của Kaggle](https://www.kaggle.com/docs/competitions), Public Score và
+Private Score phản ánh hai phần dữ liệu đánh giá khác nhau của cuộc thi.
+Các điểm này cũng không được tính trên 733 ảnh test nội bộ, nên cần trình bày riêng với
+QWK 0,9109 và accuracy 79,81% ở mục 3.4. Do nhãn test của cuộc thi không được công khai,
+nhóm không có accuracy hoặc báo cáo từng lớp tương ứng cho phần đánh giá Kaggle.
+
+Private Score cao hơn Public Score trong lần nộp này. Chênh lệch đó có thể liên quan đến
+thành phần và độ khó của từng phần dữ liệu; khi không có nhãn thật, nhóm chưa xác định được
+nguyên nhân cụ thể. Kết quả được dùng để bổ sung đánh giá mô hình, không quy đổi thành vị trí
+xếp hạng chính thức trong cuộc thi năm 2019.
+
+### 3.7. Độ tin cậy và giới hạn của thực nghiệm
+
+Nhóm gom các ảnh trùng hoàn toàn vào cùng một tập, tính trọng số lớp từ train và dùng
+validation để chọn checkpoint, ngưỡng. Cấu hình, manifest, lịch sử và dự đoán từng ảnh được
+lưu lại để đối chiếu với số liệu báo cáo.
+
+Việc chia năm fold trong bước hiệu chỉnh ngưỡng chỉ đánh giá cách chuyển điểm thành nhãn
+trên dự đoán validation của mạng đã chọn. Validation này đã được dùng để chọn checkpoint,
+vì vậy kết quả ngoài fold của bước hiệu chỉnh không phải ước lượng độc lập cho toàn bộ
+quy trình huấn luyện và lựa chọn mô hình.
+
+Thực nghiệm còn các giới hạn sau:
+
+- Mới ghi nhận một cách chia tập và một seed, chưa có kết quả nhiều lần chạy để ước lượng độ dao động.
+- Gom nhóm theo pixel chỉ xử lý ảnh trùng hoàn toàn; ảnh gần trùng hoặc ảnh cùng bệnh nhân vẫn cần khảo sát thêm.
+- Chưa thực hiện thí nghiệm đối chứng để tách riêng ảnh hưởng của trọng số lớp, tăng cường dữ liệu và kích thước ảnh.
+- Chưa có đánh giá trên bộ dữ liệu từ nguồn khác; điểm Kaggle vẫn thuộc phạm vi cuộc thi APTOS 2019.
+
+Do đó, báo cáo phản ánh kết quả của cấu hình đã chạy, chưa chứng minh từng kỹ thuật riêng lẻ
+làm tăng kết quả hoặc mô hình đạt mức tương tự trên dữ liệu ngoài APTOS.
+
+<a id="chuong-4"></a>
 <a id="ung-dung"></a>
 
-## 4. Ứng dụng và hướng phát triển
+## Chương 4. Minh họa dự đoán
 
-### 4.1. Chức năng đã thực hiện
+### 4.1. Mục tiêu và quy trình
 
-Notebook hỗ trợ dự đoán cho một ảnh đáy mắt sau khi nạp checkpoint và ngưỡng đã chọn.
-Ảnh được tiền xử lý theo cùng quy trình với tập test, sau đó mô hình trả về điểm liên tục,
-nhãn mức bệnh và tên mức bệnh.
+Phần minh họa cho phép đưa một ảnh đáy mắt vào mô hình đã huấn luyện và xem kết quả.
+Luồng xử lý gồm chọn ảnh, tiền xử lý, dự đoán điểm hồi quy, chuyển điểm theo ngưỡng và
+hiển thị mức bệnh. Các bước tiền xử lý giống với tập test và không có biến đổi ngẫu nhiên.
+
+Sau khi nạp checkpoint và ngưỡng đã chọn, có thể gọi hàm trong notebook:
 
 ```python
 predict_grade_image(r"D:\Datasets\anh_day_mat.png")
 ```
 
-Trong kết quả trả về, severity_score là điểm hồi quy, pred_grade là mức 0–4 và grade_name
-là tên tương ứng. Điểm hồi quy không được diễn giải thành phần trăm độ tin cậy.
-Đây là chức năng demo trong notebook; repository hiện chưa có giao diện web hoặc ứng dụng di động.
+Hàm trả về tên ảnh, kiến trúc, severity_score, pred_grade và grade_name.
+Điểm hồi quy không được diễn giải thành phần trăm độ tin cậy.
 
-### 4.2. Hướng phát triển ứng dụng
+### 4.2. Ví dụ từ kết quả test đã lưu
 
-Nhóm có thể xây dựng giao diện cho phép chọn ảnh, xem ảnh đầu vào và nhận kết quả dự đoán
-mức bệnh. Giao diện nên thể hiện rõ ảnh đang được phân tích và tên mức bệnh, đồng thời
-hỗ trợ xem lại những trường hợp dự đoán sai để phục vụ phân tích mô hình.
-Việc sử dụng trong thực tế cần được đánh giá thêm trên dữ liệu độc lập và có chuyên môn phù hợp.
+Ảnh 000c1434d8d7 thuộc tập test nội bộ. Dòng dự đoán đã lưu cho ảnh này có kết quả như sau.
 
-### 4.3. Hướng cải tiến dữ liệu và mô hình
+![Ảnh đáy mắt 000c1434d8d7 trong tập test nội bộ](assets/severity_example.png)
+
+Hình 4.1. Ảnh dùng để minh họa kết quả dự đoán.
+
+Bảng 4.1. Kết quả đã lưu của ảnh 000c1434d8d7.
+
+| Thành phần | Giá trị |
+|---|---|
+| Nhãn thật | 2 — Moderate |
+| Điểm hồi quy | 1,9420 |
+| Ngưỡng áp dụng | [0.5, 1.5, 2.5, 3.5] |
+| Mức dự đoán | 2 — Moderate |
+
+Điểm 1,9420 nằm giữa 1,5 và 2,5 nên được chuyển thành mức 2, trùng với nhãn gốc.
+Ví dụ lấy từ [bảng dự đoán từng ảnh](results/regression/test_regression_predictions.csv),
+minh họa cách diễn giải đầu ra. Đánh giá tổng thể sử dụng toàn bộ test nội bộ ở Chương 3.
+
+### 4.3. Phạm vi chức năng hiện tại
+
+Chức năng dự đoán được thực hiện trong notebook. Repository chưa có giao diện web hoặc
+ứng dụng di động. Việc mở rộng thành công cụ sử dụng thực tế cần bổ sung đánh giá trên
+dữ liệu độc lập và quy trình kiểm tra chất lượng ảnh đầu vào.
+
+<a id="chuong-5"></a>
+<a id="ket-luan"></a>
+
+## Kết luận và hướng phát triển
+
+### 1. Kết quả đạt được
+
+Nhóm đã xây dựng quy trình khảo sát dữ liệu, tiền xử lý ảnh, huấn luyện và đánh giá mô hình
+EfficientNet-B2 hồi quy mức độ bệnh võng mạc. Trên test nội bộ gồm 733 ảnh, mô hình đạt
+QWK 0,9109 và accuracy 79,81%. Lần nộp Kaggle đạt Private QWK 0,891314 và Public QWK 0,752930.
+Notebook hỗ trợ dự đoán ảnh đơn; cấu hình, lịch sử huấn luyện và kết quả từng ảnh được lưu
+để phục vụ đối chiếu.
+
+### 2. Hạn chế
+
+Khả năng phân biệt các mức bệnh chưa đồng đều. Recall mức 4 còn thấp và precision mức 3
+chưa cao, dù QWK tổng thể đạt 0,9109 trên test nội bộ. Thực nghiệm mới sử dụng một cách
+chia dữ liệu và một seed; chưa có so sánh đối chứng giữa các kiến trúc hoặc đánh giá trên
+nguồn dữ liệu khác. Các giới hạn này cần được xem xét khi diễn giải kết quả.
+
+### 3. Hướng phát triển
 
 - Về dữ liệu: khảo sát các nhóm có nhãn mâu thuẫn, phát hiện ảnh gần trùng và mở rộng đánh giá
   sang dữ liệu từ nguồn khác; chia theo bệnh nhân khi có đủ thông tin định danh.
@@ -346,29 +506,33 @@ Việc sử dụng trong thực tế cần được đánh giá thêm trên dữ
   đánh giá mức dao động và độ ổn định của kết quả.
 - Về giải thích kết quả: thử trực quan hóa vùng ảnh ảnh hưởng đến dự đoán, kết hợp xem xét
   các ảnh sai điển hình ở mức 1, 3 và 4.
+- Về ứng dụng: xây dựng giao diện chọn ảnh và hiển thị mức bệnh, hỗ trợ xem lại các trường hợp
+  sai để phục vụ phân tích mô hình.
 
-Các nội dung trên là hướng phát triển, chưa được tính là kết quả đã hoàn thành của đồ án.
+Các hướng trên là công việc dự kiến, chưa được tính vào kết quả đã hoàn thành.
 
-<a id="chuong-5"></a>
-<a id="ket-luan"></a>
+<a id="tai-lieu-tham-khao"></a>
 
-## 5. Kết luận
+## Tài liệu tham khảo
 
-Nhóm đã xây dựng quy trình chuẩn bị dữ liệu, huấn luyện và đánh giá mô hình hồi quy mức độ
-bệnh võng mạc bằng EfficientNet-B2. Trên tập test nội bộ gồm 733 ảnh, lần chạy đã lưu đạt
-QWK 0,9109 và accuracy 79,81%. Notebook cũng hỗ trợ dự đoán cho một ảnh và lưu lại cấu hình,
-lịch sử huấn luyện cùng kết quả từng ảnh để phục vụ đối chiếu.
-
-Hạn chế chính là khả năng phân biệt các mức bệnh chưa đồng đều, đặc biệt ở những lớp ít mẫu.
-Kết quả mới được ghi nhận trên một manifest và một seed, chưa có kiểm chứng trên dữ liệu ngoài.
-Từ những hạn chế này, nhóm xác định hướng tiếp theo là cải thiện dữ liệu, phân tích lỗi theo lớp
-và thực hiện thêm thí nghiệm trước khi mở rộng thành ứng dụng.
+1. [APTOS 2019 Blindness Detection — mô tả cuộc thi](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview).
+2. [APTOS 2019 — dữ liệu gốc](https://www.kaggle.com/competitions/aptos2019-blindness-detection/data).
+3. [APTOS 2019 — độ đo đánh giá](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview/evaluation).
+4. [MariaHerreroT/APTOS2019 — bản phân phối dùng trong lần chạy đã lưu](https://www.kaggle.com/datasets/mariaherrerot/aptos2019).
+5. [Tan và Le, 2019 — EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks](https://proceedings.mlr.press/v97/tan19a.html).
+6. [Torchvision — EfficientNet-B2 và trọng số ImageNet](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b2.html).
+7. [PyTorch — Transfer Learning for Computer Vision](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html).
+8. [PyTorch — MSELoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.MSELoss.html).
+9. [PyTorch — Automatic Mixed Precision](https://docs.pytorch.org/docs/stable/notes/amp_examples.html).
+10. [Trường Đại học Công nghệ Thông tin — thông tin và nhận diện trường](https://www.uit.edu.vn/gioi-thieu?page=1).
+11. [Scikit-learn — Cohen's kappa và các dạng trọng số](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html).
+12. [Kaggle — tài liệu cuộc thi và cơ chế đánh giá](https://www.kaggle.com/docs/competitions).
 
 <a id="huong-dan"></a>
 
-## 6. Hướng dẫn sử dụng
+## Phụ lục A. Hướng dẫn cài đặt và sử dụng
 
-### 6.1. Cấu trúc repository
+### A.1. Cấu trúc repository
 
 ```text
 CS114_APTOS2019/
@@ -376,7 +540,8 @@ CS114_APTOS2019/
 ├── README.md
 ├── requirements.txt
 ├── assets/
-│   └── uit-logo.png
+│   ├── uit-logo.png
+│   └── severity_example.png
 ├── results/
 │   ├── split_manifest.csv
 │   └── regression/
@@ -388,7 +553,7 @@ Dữ liệu ảnh, môi trường Python, config.local.json và checkpoint trong
 bằng .gitignore. Khi chỉ tải mã nguồn từ GitHub, cần chuẩn bị dữ liệu và huấn luyện mô hình,
 hoặc bổ sung checkpoint cùng các tệp cấu hình của một lần chạy đã có.
 
-### 6.2. Cài đặt môi trường
+### A.2. Cài đặt môi trường
 
 Notebook sử dụng Python và PyTorch có hỗ trợ GPU CUDA. Môi trường của lần chạy đã lưu là
 PyTorch 2.14.1+cu130 và torchvision 0.29.1+cu130 trên RTX 3050 Laptop GPU.
@@ -401,7 +566,7 @@ python -m venv .venv
 & ".\.venv\Scripts\python.exe" -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name())"
 ```
 
-### 6.3. Chuẩn bị dữ liệu
+### A.3. Chuẩn bị dữ liệu
 
 Tải và giải nén [dữ liệu gốc trên Kaggle](https://www.kaggle.com/competitions/aptos2019-blindness-detection/data).
 Đường dẫn dữ liệu cần trỏ đến thư mục chứa trực tiếp train.csv và train_images:
@@ -425,7 +590,7 @@ Có thể đặt biến môi trường APTOS_DATA_DIR thay cho tệp cấu hình
 train.csv và train_images cho quá trình chia tập, huấn luyện và đánh giá nội bộ.
 Nhãn trong sample_submission.csv là giá trị mẫu phục vụ nộp bài, không phải nhãn thật của test.
 
-### 6.4. Chạy notebook và dự đoán ảnh
+### A.4. Chạy notebook và dự đoán ảnh
 
 1. Mở APTOS2019_Severity_Regression.ipynb và chọn kernel của môi trường .venv.
 2. Trong ô cấu hình, đặt RUN_MODE = 'train' nếu muốn huấn luyện một lần chạy mới.
@@ -437,18 +602,3 @@ Mỗi lần huấn luyện được lưu trong artifacts/efficientnet_b2_regress
 Lần huấn luyện đầu cần kết nối Internet để tải trọng số ImageNet.
 Với cấu hình mặc định, batch size là 8 và tích lũy gradient là 2 bước. Nếu thiếu VRAM,
 có thể giảm batch size xuống 4 và tăng tích lũy lên 4. MAX_TRAIN_MINUTES giới hạn thời gian huấn luyện.
-
-<a id="tai-lieu-tham-khao"></a>
-
-## 7. Tài liệu tham khảo
-
-1. [APTOS 2019 Blindness Detection — mô tả cuộc thi](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview).
-2. [APTOS 2019 — dữ liệu gốc](https://www.kaggle.com/competitions/aptos2019-blindness-detection/data).
-3. [APTOS 2019 — độ đo đánh giá](https://www.kaggle.com/competitions/aptos2019-blindness-detection/overview/evaluation).
-4. [MariaHerreroT/APTOS2019 — bản phân phối dùng trong lần chạy đã lưu](https://www.kaggle.com/datasets/mariaherrerot/aptos2019).
-5. [Tan và Le, 2019 — EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks](https://proceedings.mlr.press/v97/tan19a.html).
-6. [Torchvision — EfficientNet-B2 và trọng số ImageNet](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b2.html).
-7. [PyTorch — Transfer Learning for Computer Vision](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html).
-8. [PyTorch — MSELoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.MSELoss.html).
-9. [PyTorch — Automatic Mixed Precision](https://docs.pytorch.org/docs/stable/notes/amp_examples.html).
-10. [Trường Đại học Công nghệ Thông tin — thông tin và nhận diện trường](https://www.uit.edu.vn/gioi-thieu?page=1).
