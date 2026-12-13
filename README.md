@@ -438,7 +438,11 @@ Phần minh họa cho phép đưa một ảnh đáy mắt vào mô hình đã hu
 Luồng xử lý gồm chọn ảnh, tiền xử lý, dự đoán điểm hồi quy, chuyển điểm theo ngưỡng và
 hiển thị mức bệnh. Các bước tiền xử lý giống với tập test và không có biến đổi ngẫu nhiên.
 
-Sau khi nạp checkpoint và ngưỡng đã chọn, có thể gọi hàm trong notebook:
+Notebook [APTOS2019_Demo.ipynb](APTOS2019_Demo.ipynb) tách riêng phần dự đoán để trình bày.
+Chạy ô nạp mô hình một lần, sau đó chạy ô chọn ảnh để xem mức bệnh và điểm hồi quy.
+Notebook chỉ đọc checkpoint và ảnh được chọn, không cần đọc toàn bộ dataset hay huấn luyện lại.
+
+Sau khi nạp checkpoint và ngưỡng đã chọn, cũng có thể gọi trực tiếp hàm:
 
 ```python
 predict_grade_image(r"D:\Datasets\anh_day_mat.png")
@@ -537,6 +541,7 @@ Các hướng trên là công việc dự kiến, chưa được tính vào kế
 ```text
 CS114_APTOS2019/
 ├── APTOS2019_Severity_Regression.ipynb
+├── APTOS2019_Demo.ipynb
 ├── README.md
 ├── requirements.txt
 ├── assets/
@@ -552,6 +557,7 @@ CS114_APTOS2019/
 Dữ liệu ảnh, môi trường Python, config.local.json và checkpoint trong artifacts được bỏ qua
 bằng .gitignore. Khi chỉ tải mã nguồn từ GitHub, cần chuẩn bị dữ liệu và huấn luyện mô hình,
 hoặc bổ sung checkpoint cùng các tệp cấu hình của một lần chạy đã có.
+Riêng notebook demo chỉ cần best_model.pt chứa trọng số, cấu hình và ngưỡng đã lưu.
 
 ### A.2. Cài đặt môi trường
 
@@ -602,3 +608,18 @@ Mỗi lần huấn luyện được lưu trong artifacts/efficientnet_b2_regress
 Lần huấn luyện đầu cần kết nối Internet để tải trọng số ImageNet.
 Với cấu hình mặc định, batch size là 8 và tích lũy gradient là 2 bước. Nếu thiếu VRAM,
 có thể giảm batch size xuống 4 và tăng tích lũy lên 4. MAX_TRAIN_MINUTES giới hạn thời gian huấn luyện.
+
+### A.5. Demo bằng notebook riêng
+
+1. Mở [APTOS2019_Demo.ipynb](APTOS2019_Demo.ipynb) từ thư mục repository trên máy Windows
+   và chọn kernel của môi trường .venv.
+2. Trong ô đầu tiên, đặt CHECKPOINT_PATH trỏ đến best_model.pt của lần chạy muốn sử dụng.
+   Đường dẫn mặc định dùng checkpoint của lần chạy đã báo cáo ở Chương 3.
+3. Chạy ô đầu tiên để nạp mô hình. Kích thước ảnh và ngưỡng được đọc từ checkpoint;
+   notebook tự dùng GPU CUDA nếu có, hoặc CPU nếu không có.
+4. Chạy ô thứ hai, chọn một ảnh đáy mắt trong cửa sổ mở ra và xem kết quả bên dưới ô.
+5. Muốn dự đoán ảnh khác, chạy lại ô thứ hai. Nếu khởi động lại kernel, chạy lại cả hai ô.
+
+Demo không cần train.csv, manifest, bộ nhớ đệm ảnh hay tài khoản Kaggle.
+Tiền xử lý và cách chuyển điểm hồi quy thành mức bệnh giống notebook huấn luyện.
+Checkpoint không được đưa lên GitHub; cần giữ tệp đã huấn luyện trên máy để chạy demo.
